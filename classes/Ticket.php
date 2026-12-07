@@ -22,17 +22,22 @@ class Ticket {
         $is_anonymous = isset($data['is_anonymous']) ? 1 : 0;
         
         $file_name = null;
-        if ($file['name'] && $file['error'] == 0) {
+        $file_error = isset($file['error']) ? (int) $file['error'] : UPLOAD_ERR_NO_FILE;
+        if ($file_error !== UPLOAD_ERR_NO_FILE) {
+            if ($file_error !== UPLOAD_ERR_OK) {
+                return "Evidence could not be uploaded. Check the file size and try again.";
+            }
+
             $allowed = ['jpg', 'jpeg', 'png', 'pdf'];
-            $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-            if (in_array($ext, $allowed) && $file['size'] <= 5000000) {
+            $ext = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
+            if (in_array($ext, $allowed, true) && ($file['size'] ?? 0) <= 5000000) {
                 $file_name = uniqid('evidence_', true) . '.' . $ext;
                 $destination = UPLOAD_DIR . $file_name;
-                if (!move_uploaded_file($file['tmp_name'], $destination)) {
+                if (!move_uploaded_file($file['tmp_name'] ?? '', $destination)) {
                     return "File upload failed.";
                 }
             } else {
-                return "Invalid file type or size exceeds 5MB.";
+                return "Evidence must be a JPG, PNG or PDF no larger than 5MB.";
             }
         }
 
@@ -141,6 +146,18 @@ class Ticket {
                   ORDER BY tl.created_at ASC";
         $stmt = $this->conn->prepare($query);
         $stmt->execute([':ticket_id' => $ticket_id]);
+        return $stmt->fetchAll();
+    }
+
+    public function getTicketLogsByUser($user_id) {
+        $query = "SELECT tl.ticket_id, tl.message, tl.action_type, tl.created_at, u.full_name, u.role
+                  FROM ticket_logs tl
+                  JOIN tickets t ON tl.ticket_id = t.id
+                  LEFT JOIN users u ON tl.user_id = u.id
+                  WHERE t.user_id = :user_id
+                  ORDER BY tl.created_at ASC, tl.id ASC";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([':user_id' => $user_id]);
         return $stmt->fetchAll();
     }
 

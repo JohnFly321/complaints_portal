@@ -1,6 +1,6 @@
 -- Create the database
-CREATE DATABASE IF NOT EXISTS complaints_portal CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE complaints_portal;
+CREATE DATABASE IF NOT EXISTS complaints_portal_recovery CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE complaints_portal_recovery;
 
 -- 1. Users Table (Students, Staff, Admins)
 CREATE TABLE users (

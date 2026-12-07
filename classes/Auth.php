@@ -8,30 +8,47 @@ class Auth {
 
     // Handle User Registration
     public function register($data) {
+        foreach (['matric_no', 'full_name', 'email', 'password', 'role', 'department'] as $field) {
+            if (!isset($data[$field]) || !is_string($data[$field])) {
+                return false;
+            }
+        }
+
+        $matric = trim(strip_tags($data['matric_no']));
+        $name = trim(strip_tags($data['full_name']));
+        $email = strtolower(trim($data['email']));
+        $role = $data['role'];
+        $dept = trim(strip_tags($data['department']));
+        $password = $data['password'];
+
+        if ($matric === '' || $name === '' || $dept === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)
+            || !in_array($role, ['student', 'staff'], true) || strlen($password) < 8) {
+            return false;
+        }
+
         $query = "INSERT INTO users (matric_no, full_name, email, password, role, department) 
                   VALUES (:matric_no, :full_name, :email, :password, :role, :department)";
         $stmt = $this->conn->prepare($query);
-
-        // Clean data and hash password
-        $matric = htmlspecialchars(strip_tags($data['matric_no']));
-        $name = htmlspecialchars(strip_tags($data['full_name']));
-        $email = htmlspecialchars(strip_tags($data['email']));
-        $pass = password_hash($data['password'], PASSWORD_BCRYPT);
-        $role = htmlspecialchars(strip_tags($data['role']));
-        $dept = htmlspecialchars(strip_tags($data['department']));
-
-        return $stmt->execute([
-            ':matric_no' => $matric,
-            ':full_name' => $name,
-            ':email' => $email,
-            ':password' => $pass,
-            ':role' => $role,
-            ':department' => $dept
-        ]);
+        try {
+            return $stmt->execute([
+                ':matric_no' => $matric,
+                ':full_name' => $name,
+                ':email' => $email,
+                ':password' => password_hash($password, PASSWORD_DEFAULT),
+                ':role' => $role,
+                ':department' => $dept
+            ]);
+        } catch (PDOException $exception) {
+            if ($exception->getCode() === '23000') {
+                return false;
+            }
+            throw $exception;
+        }
     }
 
     // Handle User Login
     public function login($email, $password) {
+        $email = trim($email);
         $query = "SELECT id, matric_no, full_name, email, password, role, department FROM users WHERE email = :email LIMIT 1";
         $stmt = $this->conn->prepare($query);
         $stmt->execute([':email' => $email]);
@@ -40,6 +57,7 @@ class Auth {
             $user = $stmt->fetch();
             // Verify password
             if (password_verify($password, $user['password'])) {
+                session_regenerate_id(true);
                 // Set session variables
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['matric_no'] = $user['matric_no'];

@@ -12,10 +12,15 @@ $categories = $ticket->getCategories();
 $success = $error = "";
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $result = $ticket->createTicket($_POST, $_FILES['evidence']);
-    if ($result === false) $error = "Failed to create ticket.";
-    elseif (is_string($result) && strpos($result, 'failed') !== false) $error = $result;
-    elseif (is_string($result)) $success = "Complaint lodged successfully! Your Ticket ID is: <strong>" . $result . "</strong>";
+    $evidence = $_FILES['evidence'] ?? ['name' => '', 'error' => UPLOAD_ERR_NO_FILE];
+    $result = $ticket->createTicket($_POST, $evidence);
+    if ($result === false) {
+        $error = "We couldn't create your complaint. Please try again.";
+    } elseif (is_string($result) && preg_match('/^TCK-\d{4}-[A-Z0-9]+$/', $result)) {
+        $success = "Complaint lodged successfully. Your ticket ID is: " . $result;
+    } elseif (is_string($result)) {
+        $error = $result;
+    }
 }
 
 $page_title = "New Complaint";
@@ -28,8 +33,8 @@ include '../includes/header.php';
         <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
             <div class="pt-3 pb-2 mb-3 border-bottom"><h1 class="h2">Lodge a New Complaint</h1></div>
 
-            <?php if ($success): ?><div class="alert alert-success"><?php echo $success; ?></div><?php endif; ?>
-            <?php if ($error): ?><div class="alert alert-danger"><?php echo $error; ?></div><?php endif; ?>
+            <?php if ($success): ?><div class="alert alert-success" role="status"><?php echo htmlspecialchars($success); ?></div><?php endif; ?>
+            <?php if ($error): ?><div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($error); ?></div><?php endif; ?>
 
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">

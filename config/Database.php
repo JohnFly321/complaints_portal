@@ -1,7 +1,7 @@
 <?php
 class Database {
     private $host = 'localhost';
-    private $db_name = 'complaints_portal';
+    private $db_name = 'complaints_portal_recovery';
     private $username = 'root';
     private $password = ''; // Default XAMPP password is empty
     private $conn;

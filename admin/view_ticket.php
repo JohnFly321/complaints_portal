@@ -72,7 +72,7 @@ include '../includes/header.php';
                             <p class="text-muted"><?php echo nl2br(htmlspecialchars($ticket_data['description'])); ?></p>
                             
                             <?php if ($ticket_data['evidence_file']): ?>
-                                <a href="<?php echo BASE_URL; ?>uploads/<?php echo $ticket_data['evidence_file']; ?>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <a href="<?php echo BASE_URL; ?>evidence.php?ticket_no=<?php echo rawurlencode($ticket_data['ticket_no']); ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-paperclip"></i> View Attached Evidence
                                 </a>
                             <?php endif; ?>

@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-<!DOCTYPE html>
-<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,20 +12,18 @@
 
 <?php if (isset($_SESSION['user_id'])): ?>
 <!-- Top Navbar for logged in users -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
     <div class="container-fluid">
-        <button class="btn btn-link text-white d-md-none p-0 me-2" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu">
+        <button class="btn btn-link text-white d-md-none p-0 me-2" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-list fs-3"></i>
         </button>
         <a class="navbar-brand fw-bold" href="<?php echo BASE_URL; ?>">
-            <i class="bi bi-shield-check"></i> Complaints Portal
+            <img class="navbar-brand-logo" src="<?php echo BASE_URL; ?>assets/img/complaints-portal-logo.png" alt="">
+            <span>Complaints Portal</span>
         </a>
-        <div class="ms-auto d-flex align-items-center">
-            <span class="text-white me-3 d-none d-sm-inline">
-                <i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($_SESSION['full_name']); ?>
-            </span>
-            <a href="<?php echo BASE_URL; ?>logout.php" class="btn btn-outline-light btn-sm">Logout</a>
-        </div>
+        <a href="<?php echo BASE_URL; ?>logout.php" class="btn btn-outline-light btn-sm ms-auto">
+            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout
+        </a>
     </div>
 </nav>
 <?php endif; ?>

@@ -71,6 +71,13 @@ include '../includes/header.php';
                                 <p class="text-muted"><?php echo nl2br(htmlspecialchars($ticket_data['description'])); ?></p>
                                 <hr>
                                 <small class="text-muted">Submitted on: <?php echo date('F d, Y h:i A', strtotime($ticket_data['created_at'])); ?></small>
+                                <?php if (!empty($ticket_data['evidence_file'])): ?>
+                                    <div class="mt-3">
+                                        <a href="<?php echo BASE_URL; ?>evidence.php?ticket_no=<?php echo rawurlencode($ticket_data['ticket_no']); ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-paperclip" aria-hidden="true"></i> View attached evidence
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>

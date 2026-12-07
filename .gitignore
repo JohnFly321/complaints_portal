@@ -1,0 +1,3 @@
+/uploads/*
+!/uploads/.htaccess
+/admin/## Chat Customization Diagnostics.txt
