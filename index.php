@@ -27,6 +27,7 @@ include 'includes/header.php';
             <span>Complaints &amp; Feedback Portal</span>
         </a>
         <div class="landing-nav-actions">
+            <a href="about.php" class="btn btn-link btn-sm">About</a>
             <a href="login.php" class="btn btn-outline-secondary btn-sm">Sign in</a>
             <a href="register.php" class="btn btn-primary btn-sm">Create account</a>
         </div>
